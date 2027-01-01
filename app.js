@@ -87,9 +87,14 @@ function learn() {
   }
 }
 addEventListener('keydown', e => {
-  if (view !== 'lernen' || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) || !queue[0]) return;
-  if (e.key === ' ' && !open) { e.preventDefault(); open = true; learn(); } else if (open && '1234'.includes(e.key)) grade(e.key - 1);
+  if (view !== 'lernen' || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !queue[0] || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' && !open && e.target.tagName !== 'BUTTON') { e.preventDefault(); open = true; learn(); } else if (open && '1234'.includes(e.key)) grade(e.key - 1);
 });
+// Nach Mausbedienung den Fokus lösen, damit die Tasten gleich wieder wirken. Wer mit Tab navigiert, behält ihn.
+let mouse = false;
+addEventListener('pointerdown', () => mouse = true, true); addEventListener('keydown', () => mouse = false, true);
+$('v-lernen').addEventListener('click', e => { if (mouse) e.target.closest('button')?.blur(); });
+$('v-lernen').addEventListener('change', e => { if (mouse) e.target.blur(); });
 const opts = '<option value="">Alle Themen</option>' + DECKS.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
 $('ldeck').innerHTML = $('wdeck').innerHTML = opts;
 $('ldeck').onchange = () => { extra = 0; build(); learn(); }; $('dir').onchange = () => { open = hint = false; learn(); };
